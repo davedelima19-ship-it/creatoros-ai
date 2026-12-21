@@ -1,616 +1,96 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090d18">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
 <title>CreatorOS AI</title>
 <style>
-:root {
-  --bg:#090d18;
-  --panel:#111827;
-  --panel2:#182235;
-  --border:#263349;
-  --text:#edf2ff;
-  --muted:#91a0b8;
-  --accent:#8b7cff;
-  --green:#38d9a9;
-  --red:#ff7185;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Inter,system-ui,Arial,sans-serif;
-}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.app{max-width:1250px;margin:auto;padding:18px}
-header{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;margin-bottom:24px;flex-wrap:wrap
-}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{
-  width:42px;height:42px;border-radius:13px;
-  display:grid;place-items:center;background:var(--accent);
-  font-weight:900;font-size:20px;color:white
-}
-.brand h1{font-size:19px;margin:0}
-.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
-.status{color:var(--green);font-size:12px}
-nav{
-  display:flex;gap:8px;overflow-x:auto;padding:5px 0 15px;
-  scrollbar-width:none
-}
-nav button{
-  flex-shrink:0;border:1px solid var(--border);
-  background:var(--panel);color:var(--muted);
-  padding:11px 15px;border-radius:10px
-}
-nav button.active{background:var(--accent);color:white;border-color:var(--accent)}
-.page{display:none}
-.page.active{display:block}
-h2{font-size:23px;margin:8px 0}
-.subtitle{color:var(--muted);font-size:13px;margin-bottom:20px}
-.grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:13px;margin-bottom:20px
-}
-.card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:15px;padding:17px;min-width:0
-}
-.stat-label{font-size:12px;color:var(--muted)}
-.stat-value{font-size:27px;font-weight:750;margin-top:9px}
-.stat-note{font-size:11px;color:var(--green);margin-top:5px}
-.section-title{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;margin:23px 0 12px;flex-wrap:wrap
-}
-.section-title h3{margin:0;font-size:16px}
-.btn{
-  border:0;border-radius:10px;padding:11px 15px;
-  background:var(--accent);color:white;font-weight:650
-}
-.btn.secondary{
-  background:var(--panel2);border:1px solid var(--border);
-  color:var(--text)
-}
-.btn.danger{background:#542332;color:#ffb6c2}
-.btn.small{padding:7px 10px;font-size:12px}
-.btn:active{transform:scale(.98)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.row{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;flex-wrap:wrap
-}
-.list{display:grid;gap:10px}
-.item{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:13px;padding:14px;
-  display:flex;justify-content:space-between;align-items:center;gap:12px
-}
-.item-main{min-width:0}
-.item h4{margin:0 0 5px;font-size:14px;overflow-wrap:anywhere}
-.item p{margin:0;color:var(--muted);font-size:12px}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-.pill{
-  font-size:10px;border-radius:20px;padding:5px 9px;
-  background:var(--panel2);color:var(--muted)
-}
-.empty{
-  text-align:center;color:var(--muted);padding:35px 15px;
-  border:1px dashed var(--border);border-radius:13px;font-size:13px
-}
-label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
-input,select,textarea{
-  width:100%;padding:12px;border-radius:10px;
-  border:1px solid var(--border);background:#0b1220;
-  color:var(--text);outline:none
-}
-input:focus,select:focus,textarea:focus{border-color:var(--accent)}
-textarea{min-height:100px;resize:vertical}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.modal{
-  display:none;position:fixed;inset:0;background:#000b;
-  z-index:10;padding:18px;align-items:center;justify-content:center
-}
-.modal.open{display:flex}
-.modal-box{
-  width:100%;max-width:500px;max-height:90vh;overflow:auto;
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:17px;padding:20px
-}
-.modal-box h3{margin:0 0 12px}
-.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
-.output{
-  white-space:pre-wrap;overflow-wrap:anywhere;
-  background:#0b1220;border:1px solid var(--border);
-  padding:15px;border-radius:12px;font-size:13px;
-  line-height:1.65;min-height:100px
-}
-.toast{
-  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
-  background:#24334b;color:white;padding:12px 17px;
-  border-radius:10px;font-size:13px;z-index:20;
-  display:none;max-width:90%;text-align:center
-}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:30px 0}
-@media(max-width:750px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .app{padding:14px}
-}
-@media(max-width:430px){
-  .form-grid{grid-template-columns:1fr}
-  .item{align-items:flex-start;flex-direction:column}
-  .actions{width:100%}
-  .actions button{flex:1}
-}
+:root{--bg:#090e1b;--panel:#111a2d;--panel2:#17233a;--line:#263550;--text:#edf3ff;--muted:#91a2bd;--blue:#6ea8ff;--cyan:#5de0d0;--green:#69d6a6;--orange:#ffbf69;--red:#ff7c8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#1b3157 0%,transparent 60%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#78aaff,#6de1d1);display:grid;place-items:center;color:#071323;font-weight:900;font-size:20px}.brand h1{font-size:19px;margin:0}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:220px 1fr;gap:18px}.sidebar,.panel,.stat{background:rgba(17,26,45,.92);border:1px solid var(--line);border-radius:18px}.sidebar{padding:12px;height:max-content;position:sticky;top:12px}.nav{width:100%;text-align:left;border:0;background:transparent;color:var(--muted);padding:12px;border-radius:11px;margin:2px 0}.nav.active,.nav:hover{background:var(--panel2);color:var(--text)}.nav span{margin-right:9px}.main{min-width:0}.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:3px 0 18px}.pagehead h2{margin:0;font-size:25px}.pagehead p{margin:4px 0;color:var(--muted)}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:11px;font-weight:650}.btn.primary{background:linear-gradient(135deg,#79aaff,#63d9d0);border:0;color:#071323}.btn.danger{color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{padding:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}.grid2{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.panel{padding:17px;margin-bottom:14px}.panel h3{margin:0 0 13px;font-size:16px}.muted{color:var(--muted)}.empty{border:1px dashed #3a4a67;border-radius:13px;padding:25px;text-align:center;color:var(--muted)}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}.item strong{display:block}.item small{color:var(--muted)}.tag{font-size:11px;border-radius:999px;padding:4px 8px;background:#20304a;color:#b9d2ff}.actions{display:flex;gap:7px;flex-wrap:wrap}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field textarea,.field select{width:100%;background:#0b1425;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;outline:none}.field textarea{min-height:105px;resize:vertical}.field input:focus,.field textarea:focus{border-color:var(--blue)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modal{position:fixed;inset:0;background:#020611c9;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal.show{display:flex}.dialog{width:min(500px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;max-height:90vh;overflow:auto}.dialoghead{display:flex;justify-content:space-between;align-items:center}.dialoghead h3{margin:0}.close{border:0;background:transparent;color:var(--muted);font-size:24px}.output{white-space:pre-wrap;background:#0b1425;border:1px solid var(--line);padding:14px;border-radius:12px;min-height:100px;color:#dce8ff}.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:760px){.shell{padding:14px}.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:4px;padding:7px}.nav{white-space:nowrap;width:auto;padding:9px 11px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.pagehead h2{font-size:22px}.top{align-items:flex-start}.pill{display:none}}
 </style>
 </head>
 <body>
-<div class="app">
-
-<header>
-  <div class="brand">
-    <div class="logo">C</div>
-    <div>
-      <h1>CreatorOS AI</h1>
-      <p>Your multi-channel creator workspace</p>
-    </div>
-  </div>
-  <div class="status">● Workspace active</div>
-</header>
-
-<nav id="navigation">
-  <button class="active" data-page="overview">Overview</button>
-  <button data-page="channels">Channels</button>
-  <button data-page="studio">AI Studio</button>
-  <button data-page="production">Production</button>
-</nav>
-
-<main>
-<section class="page active" id="overview">
-  <h2>Welcome to CreatorOS</h2>
-  <p class="subtitle">Your content operation, organized in one place.</p>
-
-  <div class="grid">
-    <div class="card">
-      <div class="stat-label">YouTube channels</div>
-      <div class="stat-value" id="statChannels">0</div>
-      <div class="stat-note">Managed channels</div>
-    </div>
-    <div class="card">
-      <div class="stat-label">Content projects</div>
-      <div class="stat-value" id="statProjects">0</div>
-      <div class="stat-note">Created projects</div>
-    </div>
-    <div class="card">
-      <div class="stat-label">In production</div>
-      <div class="stat-value" id="statProduction">0</div>
-      <div class="stat-note">Active tasks</div>
-    </div>
-    <div class="card">
-      <div class="stat-label">Completed</div>
-      <div class="stat-value" id="statCompleted">0</div>
-      <div class="stat-note">Ready projects</div>
-    </div>
-  </div>
-
-  <div class="section-title">
-    <h3>Recent projects</h3>
-    <button class="btn small" data-action="new-project">+ New project</button>
-  </div>
-  <div class="list" id="recentProjects"></div>
-
-  <div class="section-title">
-    <h3>Quick actions</h3>
-  </div>
-  <div class="row">
-    <button class="btn" data-action="new-channel">+ Add channel</button>
-    <button class="btn secondary" data-action="open-studio">Create content</button>
-  </div>
-</section>
-
-<section class="page" id="channels">
-  <div class="section-title">
-    <div>
-      <h2>Your channels</h2>
-      <p class="subtitle">Manage multiple YouTube brands.</p>
-    </div>
-    <button class="btn" data-action="new-channel">+ Add channel</button>
-  </div>
-  <div class="list" id="channelList"></div>
-</section>
-
-<section class="page" id="studio">
-  <h2>AI Studio</h2>
-  <p class="subtitle">Create a content package using the built-in starter generator.</p>
-
-  <div class="card">
-    <form id="projectForm">
-      <label for="projectTitle">Video topic or working title</label>
-      <input id="projectTitle" required placeholder="Example: What happens if you stop sleeping?">
-
-      <div class="form-grid">
-        <div>
-          <label for="projectChannel">YouTube channel</label>
-          <select id="projectChannel"></select>
-        </div>
-        <div>
-          <label for="projectFormat">Video format</label>
-          <select id="projectFormat">
-            <option value="16:9 Long-form">16:9 Long-form</option>
-            <option value="9:16 Shorts">9:16 Shorts</option>
-          </select>
-        </div>
-      </div>
-
-      <label for="projectNiche">Niche or subject</label>
-      <input id="projectNiche" placeholder="Science, education, technology...">
-
-      <label for="projectTone">Narration style</label>
-      <select id="projectTone">
-        <option>Educational and entertaining</option>
-        <option>Dark humor</option>
-        <option>Documentary</option>
-        <option>Storytelling</option>
-        <option>Energetic and engaging</option>
-      </select>
-
-      <div style="margin-top:17px">
-        <button class="btn" type="submit">Generate content package</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="section-title"><h3>Generated content</h3></div>
-  <div class="card">
-    <div class="output" id="generatedOutput">Your generated content package will appear here.</div>
-    <div class="row" style="margin-top:13px">
-      <button class="btn secondary" data-action="copy-output">Copy package</button>
-      <button class="btn secondary" data-action="save-package">Save package</button>
-    </div>
-  </div>
-</section>
-
-<section class="page" id="production">
-  <h2>Production manager</h2>
-  <p class="subtitle">Track your content from idea to publishing.</p>
-  <div class="list" id="productionList"></div>
-</section>
-</main>
-
-<footer>CreatorOS AI · Your creative command center</footer>
+<div class="shell">
+<header class="top"><div class="brand"><div class="logo">C</div><div><h1>CreatorOS AI</h1><p>Your YouTube production command center</p></div></div><div class="pill">WORKSPACE · LOCAL DEMO</div></header>
+<div class="layout">
+<aside class="sidebar">
+<button class="nav active" data-page="overview"><span>▦</span>Overview</button>
+<button class="nav" data-page="channels"><span>▣</span>Channels</button>
+<button class="nav" data-page="studio"><span>✦</span>AI Studio</button>
+<button class="nav" data-page="production"><span>☷</span>Production</button>
+</aside>
+<main class="main">
+<section id="overview" class="page">
+<div class="pagehead"><div><h2>Overview</h2><p>Plan, create, and manage your content in one place.</p></div><button class="btn primary" data-action="add-channel">＋ Add channel</button></div>
+<div class="stats">
+<div class="stat"><small>Total channels</small><strong id="statChannels">0</strong></div>
+<div class="stat"><small>Content ideas</small><strong id="statIdeas">0</strong></div>
+<div class="stat"><small>In production</small><strong id="statProduction">0</strong></div>
+<div class="stat"><small>Completed</small><strong id="statDone">0</strong></div>
 </div>
-
-<div class="modal" id="channelModal">
-  <div class="modal-box">
-    <h3 id="channelModalTitle">Add YouTube channel</h3>
-    <form id="channelForm">
-      <input type="hidden" id="channelId">
-      <label for="channelName">Channel name</label>
-      <input id="channelName" required placeholder="Your channel name">
-      <label for="channelNiche">Channel niche</label>
-      <input id="channelNiche" placeholder="Education, entertainment, science...">
-      <label for="channelDescription">Description</label>
-      <textarea id="channelDescription" placeholder="What is this channel about?"></textarea>
-      <div class="modal-actions">
-        <button type="button" class="btn secondary" data-action="close-channel">Cancel</button>
-        <button type="submit" class="btn">Save channel</button>
-      </div>
-    </form>
-  </div>
+<div class="grid2"><div class="panel"><h3>Recent production</h3><div id="recentList"></div></div><div class="panel"><h3>Quick start</h3><p class="muted">Build your workspace in three steps.</p><p>① Add your YouTube channel.</p><p>② Generate a content package in AI Studio.</p><p>③ Track each idea through production.</p><button class="btn primary" data-page="studio">Open AI Studio →</button></div></div>
+<div class="panel"><h3>Workspace status</h3><p class="muted">Your projects are saved in this browser on this device. This demo does not connect to YouTube or an AI provider yet.</p></div>
+</section>
+<section id="channels" class="page hidden">
+<div class="pagehead"><div><h2>Channels</h2><p>Manage the YouTube channels in your workspace.</p></div><button class="btn primary" data-action="add-channel">＋ Add channel</button></div>
+<div class="panel"><div id="channelList"></div></div>
+</section>
+<section id="studio" class="page hidden">
+<div class="pagehead"><div><h2>AI Studio</h2><p>Create a starter content package for your next video.</p></div></div>
+<div class="panel">
+<div class="two"><div class="field"><label>Choose channel</label><select id="studioChannel"></select></div><div class="field"><label>Content format</label><select id="format"><option>Long-form video</option><option>YouTube Short</option></select></div></div>
+<div class="field"><label>Video topic</label><input id="topic" placeholder="e.g. Why humans get goosebumps"></div>
+<div class="field"><label>Audience or angle (optional)</label><input id="angle" placeholder="e.g. Curious viewers, dark humor, science facts"></div>
+<button class="btn primary" data-action="generate">✦ Generate starter package</button>
+<p class="notice">This creates a reusable planning template, not researched or fact-checked AI content.</p>
 </div>
-
-<div class="modal" id="projectModal">
-  <div class="modal-box">
-    <h3>Project details</h3>
-    <div id="projectDetails"></div>
-    <div class="modal-actions">
-      <button class="btn secondary" data-action="close-project">Close</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
+<div class="panel"><div class="pagehead"><div><h3>Content package</h3><p class="muted">Your generated outline appears here.</p></div><button class="btn small" data-action="copy">Copy</button></div><div id="packageOutput" class="output">Your content package will appear here.</div><div class="actions" style="margin-top:12px"><button class="btn primary" data-action="save-idea">＋ Save to production</button></div></div>
+</section>
+<section id="production" class="page hidden">
+<div class="pagehead"><div><h2>Production</h2><p>Track ideas from planning to completion.</p></div></div>
+<div class="panel"><div id="productionList"></div></div>
+</section>
+</main></div></div>
+<div class="modal" id="channelModal"><div class="dialog"><div class="dialoghead"><h3 id="modalTitle">Add channel</h3><button class="close" data-action="close-modal">×</button></div>
+<form id="channelForm"><input type="hidden" id="channelId"><div class="field"><label>Channel name</label><input id="channelName" required placeholder="e.g. EvoStick Labs"></div><div class="field"><label>Channel niche</label><input id="channelNiche" placeholder="e.g. Science and educational entertainment"></div><div class="field"><label>Channel description</label><textarea id="channelDescription" placeholder="What is this channel about?"></textarea></div><div class="actions"><button class="btn primary" type="submit">Save channel</button><button class="btn" type="button" data-action="close-modal">Cancel</button></div></form></div></div>
 <script>
-(() => {
-"use strict";
-
-const STORAGE_KEY = "creatoros_ai_workspace_v2";
-
-const defaultState = {
-  channels: [],
-  projects: []
-};
-
-let state = loadState();
-let latestPackage = "";
-let toastTimer;
-
-function loadState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && Array.isArray(saved.channels) && Array.isArray(saved.projects)) {
-      return saved;
-    }
-  } catch (error) {
-    console.error("Could not load workspace:", error);
-  }
-  return structuredCloneSafe(defaultState);
-}
-
-function structuredCloneSafe(value) {
-  return JSON.parse(JSON.stringify(value));
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    return true;
-  } catch (error) {
-    console.error("Could not save workspace:", error);
-    notify("Storage error. Your browser may be out of space.");
-    return false;
-  }
-}
-
-function id() {
-  return "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#039;"
-  })[char]);
-}
-
-function notify(message) {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.style.display = "block";
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.style.display = "none", 2600);
-}
-
-function showPage(name) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.toggle("active", page.id === name);
-  });
-  document.querySelectorAll("nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === name);
-  });
-  if (name === "studio") updateChannelOptions();
-  render();
-}
-
-function openChannelModal(channel = null) {
-  document.getElementById("channelForm").reset();
-  document.getElementById("channelId").value = channel?.id || "";
-  document.getElementById("channelName").value = channel?.name || "";
-  document.getElementById("channelNiche").value = channel?.niche || "";
-  document.getElementById("channelDescription").value = channel?.description || "";
-  document.getElementById("channelModalTitle").textContent =
-    channel ? "Edit channel" : "Add YouTube channel";
-  document.getElementById("channelModal").classList.add("open");
-}
-
-function closeChannelModal() {
-  document.getElementById("channelModal").classList.remove("open");
-}
-
-function addOrUpdateChannel(event) {
-  event.preventDefault();
-
-  const channelId = document.getElementById("channelId").value;
-  const channel = {
-    id: channelId || id(),
-    name: document.getElementById("channelName").value.trim(),
-    niche: document.getElementById("channelNiche").value.trim(),
-    description: document.getElementById("channelDescription").value.trim()
-  };
-
-  if (!channel.name) {
-    notify("Please enter a channel name.");
-    return;
-  }
-
-  if (channelId) {
-    state.channels = state.channels.map(item =>
-      item.id === channelId ? channel : item
-    );
-    notify("Channel updated.");
-  } else {
-    state.channels.push(channel);
-    notify("Channel added successfully.");
-  }
-
-  saveState();
-  closeChannelModal();
-  render();
-}
-
-function deleteChannel(channelId) {
-  const channel = state.channels.find(item => item.id === channelId);
-  if (!channel) return;
-
-  if (!confirm("Delete channel '" + channel.name + "'?")) return;
-
-  state.channels = state.channels.filter(item => item.id !== channelId);
-  saveState();
-  render();
-  notify("Channel deleted.");
-}
-
-function updateChannelOptions() {
-  const select = document.getElementById("projectChannel");
-  const previous = select.value;
-
-  select.innerHTML = '<option value="">Select a channel</option>' +
-    state.channels.map(channel =>
-      `<option value="${escapeHTML(channel.id)}">${escapeHTML(channel.name)}</option>`
-    ).join("");
-
-  if (state.channels.some(channel => channel.id === previous)) {
-    select.value = previous;
-  }
-}
-
-function generatePackage(event) {
-  event.preventDefault();
-
-  const topic = document.getElementById("projectTitle").value.trim();
-  const channelId = document.getElementById("projectChannel").value;
-  const format = document.getElementById("projectFormat").value;
-  const niche = document.getElementById("projectNiche").value.trim() || "General";
-  const tone = document.getElementById("projectTone").value;
-
-  if (!topic) return notify("Enter a video topic.");
-  if (!channelId) return notify("Please select a channel first.");
-
-  const channel = state.channels.find(item => item.id === channelId);
-  if (!channel) return notify("That channel could not be found.");
-
-  const short = format.includes("Shorts");
-  const hook = `What if I told you something surprising about ${topic}?`;
-
-  const script = short
-    ? `HOOK:\n${hook}\n\nMAIN CONTENT:\nLet's break down ${topic} in a simple way. First, understand the basic idea. Then look at what makes it interesting and why it matters.\n\nPAYOFF:\nNow you know something new about ${topic}.\n\nCTA:\nFollow for more interesting discoveries.`
-    : `INTRO:\n${hook}\n\nSECTION 1 — THE BASICS:\nIntroduce ${topic}. Explain the essential background in a clear and engaging way.\n\nSECTION 2 — THE DISCOVERY:\nExplore the most interesting facts about ${topic}. Use examples and explain unfamiliar ideas.\n\nSECTION 3 — WHY IT MATTERS:\nConnect the topic to everyday life. Explain what viewers should understand.\n\nCONCLUSION:\nSummarize the most important points and leave viewers with one memorable thought.\n\nCTA:\nSubscribe for more fascinating discoveries.`;
-
-  const scenes = short ? 5 : 8;
-  const scenePrompts = Array.from({length:scenes}, (_, index) =>
-    `Scene ${index + 1}: Create a visually engaging ${format} shot illustrating ${topic}. Use cinematic composition, clear subject focus, smooth movement and consistent visual style.`
-  ).join("\n\n");
-
-  latestPackage =
-`CREATOROS AI — CONTENT PACKAGE
-
-CHANNEL: ${channel.name}
-NICHE: ${niche}
-FORMAT: ${format}
-TONE: ${tone}
-
-VIDEO TITLE:
-${topic}: What You Need to Know
-
-HOOK:
-${hook}
-
-SCRIPT DRAFT:
-${script}
-
-VISUAL SCENE PROMPTS:
-${scenePrompts}
-
-THUMBNAIL CONCEPT:
-A strong central visual related to ${topic}, high contrast, simple background, expressive composition and a short curiosity-driven headline.
-
-DESCRIPTION:
-Discover ${topic} in this engaging ${niche.toLowerCase()} video. Learn the key ideas, explore interesting details and understand why this subject matters.
-
-TAGS:
-${topic}, ${niche}, education, facts, learning, explainer
-
-EDITING NOTES:
-Use clear narration, readable captions, purposeful cuts, relevant visuals, subtle background music and a strong opening.
-
-IMPORTANT:
-This is a starter template, not verified research or an AI-generated factual script. Verify facts and add reliable sources before publishing.`;
-
-  document.getElementById("generatedOutput").textContent = latestPackage;
-  notify("Starter content package generated!");
-}
-
-function savePackage() {
-  if (!latestPackage) return notify("Generate a package first.");
-
-  const topic = document.getElementById("projectTitle").value.trim();
-  const channelId = document.getElementById("projectChannel").value;
-  const channel = state.channels.find(item => item.id === channelId);
-
-  const project = {
-    id: id(),
-    title: topic || "Untitled project",
-    channelId,
-    channelName: channel?.name || "Unknown channel",
-    format: document.getElementById("projectFormat").value,
-    status: "RESEARCHING",
-    package: latestPackage,
-    createdAt: new Date().toISOString()
-  };
-
-  state.projects.unshift(project);
-  saveState();
-  render();
-  notify("Project saved to your workspace.");
-  showPage("production");
-}
-
-async function copyOutput() {
-  if (!latestPackage) return notify("Nothing to copy yet.");
-
-  try {
-    await navigator.clipboard.writeText(latestPackage);
-    notify("Content package copied!");
-  } catch (error) {
-    const area = document.createElement("textarea");
-    area.value = latestPackage;
-    document.body.appendChild(area);
-    area.select();
-    try {
-      document.execCommand("copy");
-      notify("Content package copied!");
-    } catch {
-      notify("Copy unavailable. Select the text manually.");
-    }
-    area.remove();
-  }
-}
-
-function updateProjectStatus(projectId, status) {
-  const project = state.projects.find(item => item.id === projectId);
-  if (!project) return;
-  project.status = status;
-  saveState();
-  render();
-  notify("Project status updated.");
-}
-
-function deleteProject(projectId) {
-  if (!confirm("Delete this content project?")) return;
-  state.projects = state.projects.filter(item => item.id !== projectId);
-  saveState();
-  render();
-  notify("Project deleted.");
-}
-
-function openProject(projectId) {
-  const project = state.projects.find(item => item.id === projectId);
-  if (!project) return;
-
-  document.getElementById("projectDetails").innerHTML = `
-    <p><strong>${escapeHTML(project.title)}</strong></p>
-    <p class="subtitle">${escapeHTML(project.channelName)} · ${escapeHTML(project.format)}</p>
-    <p><span class="pill">${escapeHTML(project.status)}</span></p>
-    <div class="output">${escapeHTML(project.package || "No package saved.")}</div>
-  `;
-  document.getElementById("projectModal").classList.add("open");
-}
-
-function renderChannels() {
-  const container = document.getElementById("channelList");
-
-  if (!state.channels.length) {
-    container.innerHTML = '<div class="empty">No channels yet. Add your first YouTube channel.</div>';
-    return;
-  }
-
-  container.innerHTML = state.channels.map(channel => `
-    <div class="item">
-      <div class="item-main">
-        <h4>${escapeHTML(channel.name)}</
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}};
+let channels=load('creatoros_channels',[]);
+let projects=load('creatoros_projects',[]);
+let currentPackage='';
+const save=()=>{try{localStorage.setItem('creatoros_channels',JSON.stringify(channels));localStorage.setItem('creatoros_projects',JSON.stringify(projects))}catch(e){alert('Could not save in this browser. Check browser storage settings.')}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(name==='channels')renderChannels();if(name==='production')renderProjects();if(name==='studio')fillChannelSelect();if(name==='overview')renderOverview()}
+function openModal(ch){$('#channelForm').reset();$('#channelId').value=ch?.id||'';$('#channelName').value=ch?.name||'';$('#channelNiche').value=ch?.niche||'';$('#channelDescription').value=ch?.description||'';$('#modalTitle').textContent=ch?'Edit channel':'Add channel';$('#channelModal').classList.add('show')}
+function closeModal(){$('#channelModal').classList.remove('show')}
+function renderChannels(){const el=$('#channelList');if(!channels.length){el.innerHTML='<div class="empty">No channels yet.<br><br><button class="btn primary" data-action="add-channel">＋ Add your first channel</button></div>';return}el.innerHTML=channels.map(c=>`<div class="item"><div><strong>${esc(c.name)}</strong><small>${esc(c.niche||'No niche added')}</small></div><div class="actions"><button class="btn small" data-action="edit-channel" data-id="${c.id}">Edit</button><button class="btn small danger" data-action="delete-channel" data-id="${c.id}">Delete</button></div></div>`).join('')}
+function fillChannelSelect(){const s=$('#studioChannel');const old=s.value;s.innerHTML=channels.length?channels.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">Add a channel first</option>';if(channels.some(c=>c.id===old))s.value=old}
+function renderProjects(){const el=$('#productionList');if(!projects.length){el.innerHTML='<div class="empty">No projects yet. Create a package in AI Studio and save it here.</div>';return}el.innerHTML=projects.map(p=>`<div class="item"><div><strong>${esc(p.topic)}</strong><small>${esc(p.channelName)} · ${esc(p.format)}</small></div><div class="actions"><select class="statusSelect" data-id="${p.id}" aria-label="Project status"><option ${p.status==='Idea'?'selected':''}>Idea</option><option ${p.status==='Scripting'?'selected':''}>Scripting</option><option ${p.status==='Production'?'selected':''}>Production</option><option ${p.status==='Editing'?'selected':''}>Editing</option><option ${p.status==='Completed'?'selected':''}>Completed</option></select><button class="btn small danger" data-action="delete-project" data-id="${p.id}">Delete</button></div></div>`).join('')}
+function renderOverview(){$('#statChannels').textContent=channels.length;$('#statIdeas').textContent=projects.length;$('#statProduction').textContent=projects.filter(p=>!['Idea','Completed'].includes(p.status)).length;$('#statDone').textContent=projects.filter(p=>p.status==='Completed').length;const el=$('#recentList');el.innerHTML=projects.length?projects.slice(-4).reverse().map(p=>`<div class="item"><div><strong>${esc(p.topic)}</strong><small>${esc(p.channelName)}</small></div><span class="tag">${esc(p.status)}</span></div>`).join(''):'<div class="empty">Your latest projects will appear here.</div>'}
+document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav){page(nav.dataset.page);return}const b=e.target.closest('[data-action]');if(!b)return;const id=b.dataset.id;
+switch(b.dataset.action){
+case'add-channel':openModal();break;
+case'close-modal':closeModal();break;
+case'edit-channel':openModal(channels.find(c=>c.id===id));break;
+case'delete-channel':if(confirm('Delete this channel?')){channels=channels.filter(c=>c.id!==id);save();renderChannels();renderOverview()}break;
+case'generate':generate();break;
+case'copy':copyPackage();break;
+case'save-idea':saveIdea();break;
+case'delete-project':if(confirm('Delete this project?')){projects=projects.filter(p=>p.id!==id);save();renderProjects();renderOverview()}break;
+}});
+$('#channelForm').addEventListener('submit',e=>{e.preventDefault();const id=$('#channelId').value;const data={id:id||String(Date.now()),name:$('#channelName').value.trim(),niche:$('#channelNiche').value.trim(),description:$('#channelDescription').value.trim()};if(!data.name)return;if(id)channels=channels.map(c=>c.id===id?data:c);else channels.push(data);save();closeModal();renderChannels();renderOverview();fillChannelSelect()});
+$('#productionList').addEventListener('change',e=>{if(!e.target.matches('.statusSelect'))return;const p=projects.find(x=>x.id===e.target.dataset.id);if(p){p.status=e.target.value;save();renderProjects();renderOverview()}});
+function generate(){const topic=$('#topic').value.trim();if(!topic){alert('Enter a video topic first.');return}const ch=channels.find(c=>c.id===$('#studioChannel').value);if(!ch){alert('Add a channel first, then choose it here.');return}const format=$('#format').value,angle=$('#angle').value.trim();currentPackage=`CHANNEL: ${ch.name}\nFORMAT: ${format}\nTOPIC: ${topic}\nANGLE: ${angle||'Make the topic clear, engaging, and useful.'}\n\n1. HOOK\nOpen with a surprising question, striking fact, or relatable moment. Promise a clear payoff.\n\n2. CORE IDEA\nExplain the main idea in simple language. Define unfamiliar terms before using them.\n\n3. STORY STRUCTURE\n• Setup: establish why the topic matters.\n• Discovery: introduce the key facts and examples.\n• Explanation: connect the facts and answer the central question.\n• Payoff: deliver the most interesting insight.\n\n4. VISUAL DIRECTION\nUse relevant footage, simple diagrams, close-ups, on-screen keywords, and pattern changes. Avoid visuals that make unsupported claims.\n\n5. TITLE OPTIONS\n• The Truth About ${topic}\n• Why ${topic} Happens (And What It Means)\n• What Nobody Explains About ${topic}\n\n6. THUMBNAIL CONCEPT\nOne clear focal subject, strong contrast, expressive visual, and 2–4 short words.\n\n7. FACT-CHECK CHECKLIST\nVerify every factual claim with reliable sources. Check dates, context, statistics, image rights, and safety. Do not publish until reviewed.\n\n8. CALL TO ACTION\nAsk viewers one specific question related to the topic.\n\nNOTE: This is a planning template, not researched or verified content. Research and review all claims before publishing.`;$('#packageOutput').textContent=currentPackage}
+async function copyPackage(){if(!currentPackage){alert('Generate a package first.');return}try{await navigator.clipboard.writeText(currentPackage);alert('Package copied.')}catch(e){const t=document.createElement('textarea');t.value=currentPackage;document.body.appendChild(t);t.select();try{document.execCommand('copy');alert('Package copied.')}catch(x){alert('Copy is unavailable in this browser.')}t.remove()}}
+function saveIdea(){if(!currentPackage){alert('Generate a package first.');return}const topic=$('#topic').value.trim(),ch=channels.find(c=>c.id===$('#studioChannel').value);if(!ch){alert('Choose a channel first.');return}projects.push({id:String(Date.now()),topic,channelName:ch.name,format:$('#format').value,status:'Idea',content:currentPackage});save();renderProjects();renderOverview();alert('Saved to Production.')}
+renderOverview();renderChannels();fillChannelSelect();
+})();
+</script>
+</body>
+</html>
