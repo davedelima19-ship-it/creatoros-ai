@@ -1,0 +1,20 @@
+{
+  "name": "CreatorOS AI",
+  "short_name": "CreatorOS",
+  "description": "Mobile-first AI-powered content creation and automation operating system.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "categories": ["productivity", "utilities", "photo"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
