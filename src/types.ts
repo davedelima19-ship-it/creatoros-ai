@@ -1,5 +1,7 @@
 export type PageId =
   | 'dashboard'
+  | 'commands'
+  | 'templates'
   | 'agents'
   | 'discovery'
   | 'niche'
@@ -211,3 +213,63 @@ export interface ToastMessage {
   message: string;
   tone: 'success' | 'error' | 'info' | 'warning';
 }
+
+/* ---------- Blueprint Command Center ---------- */
+export type CommandName =
+  | 'create'
+  | 'execute'
+  | 'automate'
+  | 'launch'
+  | 'orchestrate'
+  | 'genesis';
+
+export type CommandStepKind = 'auto' | 'handoff' | 'review';
+
+export type HandoffToolId =
+  | 'google-flow'
+  | 'chatgpt-free'
+  | 'claude-free'
+  | 'elevenlabs'
+  | 'capcut';
+
+export type CommandStepStatus =
+  | 'pending'
+  | 'running'
+  | 'waiting-handoff'
+  | 'paused-limit'
+  | 'waiting-review'
+  | 'completed'
+  | 'failed'
+  | 'skipped';
+
+export interface CommandRunStep {
+  id: string;
+  title: string;
+  description: string;
+  kind: CommandStepKind;
+  agentId: string;
+  toolLabel: string;
+  handoffToolId?: HandoffToolId;
+  promptTemplate: string;
+  status: CommandStepStatus;
+  output?: string;
+  outputMode?: 'live-api' | 'local-template' | 'handoff-return' | 'manual';
+  uploadedFileName?: string;
+  uploadedPreviewUrl?: string;
+  errorMessage?: string;
+  completedAt?: string;
+}
+
+export interface CommandRun {
+  id: string;
+  rawInput: string;
+  command: CommandName;
+  subject: string;
+  subType?: string;
+  status: 'ready' | 'running' | 'paused' | 'waiting-handoff' | 'completed';
+  pauseReason?: string;
+  steps: CommandRunStep[];
+  createdAt: string;
+  updatedAt: string;
+}
+

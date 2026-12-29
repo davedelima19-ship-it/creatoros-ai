@@ -2,6 +2,8 @@ import React, { Suspense, lazy } from 'react';
 import { AppShell } from './components/AppShell';
 import { AgentsPage } from './pages/AgentsPage';
 import { CalendarPage } from './pages/CalendarPage';
+import { ClaudeTemplatesPage } from './pages/ClaudeTemplatesPage';
+import { CommandCenterPage } from './pages/CommandCenterPage';
 import { ContentStudioPage } from './pages/ContentStudioPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DiscoveryPage } from './pages/DiscoveryAndNichePage';
@@ -58,6 +60,8 @@ const PageRouter: React.FC = () => {
 
   switch (activePage) {
     case 'dashboard': return <DashboardPage />;
+    case 'commands': return <CommandCenterPage />;
+    case 'templates': return <ClaudeTemplatesPage />;
     case 'agents': return <AgentsPage />;
     case 'discovery': return <DiscoveryPage mode="discovery" />;
     case 'niche': return <DiscoveryPage mode="niche" />;

@@ -1,17 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Bot,
   Clapperboard,
   Compass,
+  FileCode2,
   FileText,
   Image as ImageIcon,
   LayoutTemplate,
   Mic,
   Plus,
   Sparkles,
+  Terminal,
   Video,
-  Workflow,
   CheckCircle2,
   Clock,
   AlertCircle,
@@ -38,7 +39,9 @@ export const DashboardPage: React.FC = () => {
     workflows,
     activities,
     setActivePage,
+    launchCommand,
   } = useAppStore();
+  const [quickCmd, setQuickCmd] = useState('');
 
   const activeProvider = getActiveTextProvider(settings);
   const configuredKeyCount = Object.values(settings.apiKeys).filter((k) => k?.trim()).length;
@@ -80,7 +83,7 @@ export const DashboardPage: React.FC = () => {
     { label: 'Video generator', desc: 'Scene shot lists', page: 'videos', icon: Video },
     { label: 'Voiceover', desc: 'TTS & ElevenLabs', page: 'voice', icon: Mic },
     { label: 'Thumbnail', desc: 'Canvas exporter', page: 'thumbnails', icon: LayoutTemplate },
-    { label: 'Start workflow', desc: 'Run pipeline', page: 'workflows', icon: Workflow },
+    { label: 'Claude Skills', desc: 'EN & Tagalog kits', page: 'templates', icon: FileCode2 },
   ];
 
   const readyAgents = agents.filter((a) => a.status === 'Ready').length;
@@ -92,13 +95,13 @@ export const DashboardPage: React.FC = () => {
       {/* Hero / Welcome Banner */}
       <MagicCard beam interactive={false} className="p-5 sm:p-7 dot-pattern-bg">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl w-full">
             <p className="text-xs font-medium text-[var(--text-secondary)]">{today}</p>
             <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight aurora-text">
               Welcome back, {settings.displayName}
             </h1>
             <p className="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">
-              Your free-first creator operating system. Currently managing{' '}
+              Type one command to plan, generate Auto steps, and hand off the rest. Managing{' '}
               <span className="font-semibold text-[var(--text-primary)]">{channels.length}</span>{' '}
               channel(s) and{' '}
               <span className="font-semibold text-[var(--text-primary)]">{projects.length}</span>{' '}
@@ -108,14 +111,40 @@ export const DashboardPage: React.FC = () => {
               </span>
               .
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <ShimmerButton onClick={() => setActivePage('studio')}>
-                <Clapperboard className="h-4 w-4" />
-                Open Content Studio
+
+            {/* Quick Blueprint Command Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                launchCommand(quickCmd.trim() || '/genesis funny what-if');
+              }}
+              className="mt-4 flex flex-col sm:flex-row gap-2"
+            >
+              <div className="relative flex-1">
+                <Terminal className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-violet-400" />
+                <input
+                  value={quickCmd}
+                  onChange={(e) => setQuickCmd(e.target.value)}
+                  placeholder='Try "/genesis funny what-if" or "Automate everything"'
+                  className="input-field pl-9 py-2.5 font-mono text-xs sm:text-sm"
+                />
+              </div>
+              <ShimmerButton type="submit">
+                Run Command <ArrowRight className="h-4 w-4" />
               </ShimmerButton>
-              <ShimmerButton variant="secondary" onClick={() => setActivePage('providers')}>
+            </form>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              <ShimmerButton size="sm" variant="secondary" onClick={() => setActivePage('templates')}>
+                <FileCode2 className="h-3.5 w-3.5 text-violet-400" />
+                Claude Templates (EN / Tagalog)
+              </ShimmerButton>
+              <ShimmerButton size="sm" variant="secondary" onClick={() => setActivePage('studio')}>
+                <Clapperboard className="h-3.5 w-3.5" />
+                Content Studio
+              </ShimmerButton>
+              <ShimmerButton size="sm" variant="secondary" onClick={() => setActivePage('providers')}>
                 {activeProvider.hasKey ? 'Manage Free APIs' : 'Connect Free API Key'}
-                <ArrowRight className="h-4 w-4" />
               </ShimmerButton>
             </div>
           </div>

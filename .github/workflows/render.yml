@@ -1,0 +1,31 @@
+name: render-video
+run-name: render ${{ inputs.job }}
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: "Folder name inside jobs/", required: true }
+      language: { type: choice, options: [en, tl], default: en }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libegl1 libgl1
+          pip install -q skia-python numpy scipy soundfile sherpa-onnx
+      - name: English speech model
+        if: inputs.language == 'en'
+        run: bash engine-kit/scripts/setup.sh
+      - name: Render
+        env:
+          JOB: ${{ inputs.job }}
+          LANG_CODE: ${{ inputs.language }}
+        run: |
+          [[ "$JOB" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "bad job name"; exit 1; }
+          bash render.sh "$JOB" "$LANG_CODE"
+      - uses: actions/upload-artifact@v4
+        with: { name: "video-${{ inputs.job }}", path: "jobs/${{ inputs.job }}/out/*.mp4" }

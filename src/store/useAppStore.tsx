@@ -7,6 +7,7 @@ import type {
   AppSettings,
   CalendarItem,
   Channel,
+  CommandRun,
   MediaAsset,
   NotificationItem,
   PageId,
@@ -25,6 +26,8 @@ export interface PersistedState {
   projects: Project[];
   agents: AgentConfig[];
   workflows: WorkflowTemplate[];
+  commandRuns: CommandRun[];
+  activeCommandRunId: string | null;
   calendar: CalendarItem[];
   assets: MediaAsset[];
   socialDrafts: SocialDraft[];
@@ -184,6 +187,9 @@ function loadInitialState(): PersistedState {
           Array.isArray(parsed.workflows) && parsed.workflows.length > 0
             ? parsed.workflows
             : DEFAULT_WORKFLOWS,
+        commandRuns: Array.isArray(parsed.commandRuns) ? parsed.commandRuns : [],
+        activeCommandRunId:
+          typeof parsed.activeCommandRunId === 'string' ? parsed.activeCommandRunId : null,
         calendar: Array.isArray(parsed.calendar) ? parsed.calendar : [],
         assets: Array.isArray(parsed.assets) ? parsed.assets : [],
         socialDrafts: Array.isArray(parsed.socialDrafts) ? parsed.socialDrafts : [],
@@ -228,6 +234,8 @@ function loadInitialState(): PersistedState {
     projects: migrated.projects,
     agents: DEFAULT_AGENTS,
     workflows: DEFAULT_WORKFLOWS,
+    commandRuns: [],
+    activeCommandRunId: null,
     calendar: [],
     assets: [],
     socialDrafts: [],
@@ -268,6 +276,15 @@ interface AppContextValue extends PersistedState {
   addWorkflow: (wf: Omit<WorkflowTemplate, 'id' | 'logs'>) => void;
   deleteWorkflow: (id: string) => void;
 
+  // Blueprint Command Center
+  pendingCommandText: string;
+  setPendingCommandText: (cmd: string) => void;
+  launchCommand: (cmd: string) => void;
+  saveCommandRun: (run: CommandRun) => void;
+  updateCommandRun: (id: string, updater: (run: CommandRun) => CommandRun) => void;
+  deleteCommandRun: (id: string) => void;
+  setActiveCommandRunId: (id: string | null) => void;
+
   // Calendar
   addCalendarItem: (item: Omit<CalendarItem, 'id'>) => void;
   updateCalendarItem: (id: string, patch: Partial<CalendarItem>) => void;
@@ -297,10 +314,11 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(() => loadInitialState());
+  const [pendingCommandText, setPendingCommandText] = useState('');
   const [activePage, setActivePage] = useState<PageId>(() => {
     const hash = window.location.hash.replace('#', '') as PageId;
     const valid: PageId[] = [
-      'dashboard', 'agents', 'discovery', 'niche', 'studio', 'scripts',
+      'dashboard', 'commands', 'templates', 'agents', 'discovery', 'niche', 'studio', 'scripts',
       'images', 'videos', 'voice', 'editor', 'thumbnails', 'social',
       'workflows', 'calendar', 'analytics', 'providers', 'settings',
     ];
@@ -634,6 +652,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         calendar: Array.isArray(parsed.calendar) ? parsed.calendar : prev.calendar,
         socialDrafts: Array.isArray(parsed.socialDrafts) ? parsed.socialDrafts : prev.socialDrafts,
         workflows: Array.isArray(parsed.workflows) && parsed.workflows.length ? parsed.workflows : prev.workflows,
+        commandRuns: Array.isArray(parsed.commandRuns) ? parsed.commandRuns : prev.commandRuns,
         assets: Array.isArray(parsed.assets) ? parsed.assets : prev.assets,
         settings: {
           ...prev.settings,
@@ -649,6 +668,52 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [pushToast]);
 
+  const launchCommand = useCallback((cmd: string) => {
+    setPendingCommandText(cmd);
+    setActivePage('commands');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const saveCommandRun = useCallback((run: CommandRun) => {
+    setState((prev) => ({
+      ...prev,
+      commandRuns: [run, ...prev.commandRuns.filter((r) => r.id !== run.id)].slice(0, 25),
+      activeCommandRunId: run.id,
+      activities: [
+        {
+          id: uid(),
+          timestamp: new Date().toISOString(),
+          category: 'workflow',
+          title: `/${run.command} started`,
+          detail: run.subject,
+        },
+        ...prev.activities.slice(0, 49),
+      ],
+    }));
+  }, []);
+
+  const updateCommandRun = useCallback((id: string, updater: (run: CommandRun) => CommandRun) => {
+    setState((prev) => ({
+      ...prev,
+      commandRuns: prev.commandRuns.map((r) =>
+        r.id === id ? { ...updater(r), updatedAt: new Date().toISOString() } : r
+      ),
+    }));
+  }, []);
+
+  const deleteCommandRun = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      commandRuns: prev.commandRuns.filter((r) => r.id !== id),
+      activeCommandRunId: prev.activeCommandRunId === id ? null : prev.activeCommandRunId,
+    }));
+    pushToast('Removed command run', 'info');
+  }, [pushToast]);
+
+  const setActiveCommandRunId = useCallback((id: string | null) => {
+    setState((prev) => ({ ...prev, activeCommandRunId: id }));
+  }, []);
+
   const resetAllWorkspaceData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setState({
@@ -656,6 +721,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       projects: [],
       agents: DEFAULT_AGENTS,
       workflows: DEFAULT_WORKFLOWS,
+      commandRuns: [],
+      activeCommandRunId: null,
       calendar: [],
       assets: [],
       socialDrafts: [],
@@ -696,6 +763,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updateWorkflow,
     addWorkflow,
     deleteWorkflow,
+    pendingCommandText,
+    setPendingCommandText,
+    launchCommand,
+    saveCommandRun,
+    updateCommandRun,
+    deleteCommandRun,
+    setActiveCommandRunId,
     addCalendarItem,
     updateCalendarItem,
     deleteCalendarItem,

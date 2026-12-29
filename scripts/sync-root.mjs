@@ -18,4 +18,11 @@ const rootAssets = path.join(root, 'assets');
 fs.rmSync(rootAssets, { recursive: true, force: true });
 fs.cpSync(distAssets, rootAssets, { recursive: true });
 
+const distTemplates = path.join(dist, 'templates');
+const rootTemplates = path.join(root, 'templates');
+if (fs.existsSync(distTemplates)) {
+  fs.rmSync(rootTemplates, { recursive: true, force: true });
+  fs.cpSync(distTemplates, rootTemplates, { recursive: true });
+}
+
 console.log('Synced compiled dist/ bundle to repository root for zero-config Cloudflare Pages.');

@@ -24,6 +24,15 @@ The previous single-file prototype (`index.html`, archived safely in `website-fi
 16. **AI Tools & Integrations** — Free-first provider marketplace with verified limits (`2026-12-22`).
 17. **Settings** — Dark/light theme, provider priority, browser-only BYOK API keys, JSON backup export/import, and reset.
 
+### New: Blueprint Command Center, Claude SKILL Templates & Cloud Render
+- **Command Center (`#commands`)** — One command bar supporting `/create`, `/execute`, `/automate`, `/launch`, `/orchestrate`, `/genesis`, and `"Automate everything"`. Splits every run into **Auto** steps (official free APIs, pauses cleanly on rate limits — never auto-switches to paid) and **Handoff** steps (**Google Flow**, **ChatGPT Free**, **Claude Free**, **ElevenLabs**, **CapCut**) with Copy Prompt, Open button, upload/paste back, and instant `localStorage` persistence safe against Android tab reloads.
+- **Templates & Cloud Render (`#templates`)**:
+  - **Cartoon Audio Short (9:16)** — hosted `SKILL.md` + `cartoon-short-kit.zip` + example stills (`public/templates/`).
+  - **ReachMora 2D Long-Form (16:9)** — hosted `SKILL.md` + `reachmora-2d-longform.zip` (*Made by ReachMora*).
+  - English & Tagalog prompt builder, example video preview slots, and custom `SKILL.md` upload.
+  - **4-Scene Flow Prompts**: `Street drama`, `Folklore horror`, and `Cartoon fact story` (`9:16` / `16:9`, Tagalog / English, Google Flow / Gemini / ChatGPT + ChatGPT → ElevenLabs narration request).
+- **Cloud MP4 Rendering (`render-video` GitHub Action)** — `.github/workflows/render.yml`, `render.sh`, `engine-kit/`, and Tagalog test job `jobs/test-tl/` are installed in this repository. Trigger **Actions → render-video → Run workflow** (`job: test-tl`, `language: tl` or `en`) right from your phone to render an MP4 artifact for free.
+
 ## Local Development
 ```bash
 npm install

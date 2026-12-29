@@ -1,0 +1,90 @@
+{
+ "title": "test-tl",
+ "mood": "mystery",
+ "cast": {
+  "mia": {
+   "skin": "fair",
+   "outfit": "dress",
+   "color": "#F2C14E",
+   "hair": "bun",
+   "hair_col": "#6B4A2A"
+  },
+  "doc": {
+   "skin": "light",
+   "outfit": "suit",
+   "color": "#5B5B66",
+   "tie": "#2F6B4E",
+   "hair": "short",
+   "hair_col": "#8A8A92",
+   "glasses": true,
+   "beard": true
+  },
+  "sam": {
+   "skin": "brown",
+   "outfit": "hoodie",
+   "color": "#2F7A5A",
+   "shirt": "#E8E0D0",
+   "hair": "curly",
+   "hair_col": "#1C1B22"
+  },
+  "rex": {
+   "skin": "tan",
+   "outfit": "tshirt",
+   "color": "#C8242C",
+   "hair": "slick",
+   "hair_col": "#2A1E16",
+   "hat": "cap",
+   "hat_col": "#2B2D3C"
+  }
+ },
+ "shots": [
+  {
+   "kind": "wide",
+   "s": [
+    0
+   ],
+   "set": "home",
+   "time": "night",
+   "chars": [
+    {
+     "id": "mia",
+     "x": 760,
+     "s": 0.8,
+     "emotion": "thinking",
+     "pose": "think",
+     "face": 0.6
+    }
+   ],
+   "props": [
+    {
+     "icon": "marshmallow",
+     "x": 1180,
+     "y": 900,
+     "s": 0.55
+    }
+   ]
+  },
+  {
+   "kind": "closeup",
+   "s": [
+    1
+   ],
+   "who": "mia",
+   "set": "home",
+   "time": "night",
+   "emotion": "worried"
+  },
+  {
+   "kind": "icon",
+   "s": [
+    2
+   ],
+   "icons": [
+    {
+     "name": "brain",
+     "label": "PSYCHOLOGY"
+    }
+   ]
+  }
+ ]
+}

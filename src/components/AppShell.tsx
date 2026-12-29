@@ -6,6 +6,7 @@ import {
   Calendar,
   Clapperboard,
   Compass,
+  FileCode2,
   FileText,
   Home,
   Image as ImageIcon,
@@ -21,6 +22,7 @@ import {
   Sparkles,
   Sun,
   Target,
+  Terminal,
   Video,
   Workflow,
   X,
@@ -38,6 +40,8 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', group: 'Command', icon: Home },
+  { id: 'commands', label: 'Command Center', group: 'Command', icon: Terminal },
+  { id: 'templates', label: 'Claude Templates', group: 'Command', icon: FileCode2 },
   { id: 'agents', label: 'AI Agents', group: 'Command', icon: Bot },
   { id: 'discovery', label: 'Content Discovery', group: 'Command', icon: Compass },
   { id: 'niche', label: 'Niche Research', group: 'Command', icon: Target },
@@ -63,10 +67,10 @@ const NAV_GROUPS: NavItem['group'][] = ['Command', 'Create', 'Grow & Automate', 
 
 const MOBILE_BOTTOM: Array<{ id: PageId; label: string; icon: React.FC<{ className?: string }> }> = [
   { id: 'dashboard', label: 'Home', icon: Home },
-  { id: 'agents', label: 'Agents', icon: Bot },
+  { id: 'commands', label: 'Command', icon: Terminal },
+  { id: 'templates', label: 'Skills', icon: FileCode2 },
   { id: 'studio', label: 'Studio', icon: Clapperboard },
-  { id: 'workflows', label: 'Flows', icon: Workflow },
-  { id: 'providers', label: 'AI Tools', icon: Plug },
+  { id: 'providers', label: 'Tools', icon: Plug },
 ];
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
